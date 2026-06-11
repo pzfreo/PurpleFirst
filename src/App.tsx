@@ -3,7 +3,6 @@ import Tesseract from 'tesseract.js';
 import './App.css';
 
 declare const __APP_VERSION__: string;
-declare const __BUILD_HASH__: string;
 
 const COLORS = [
   { name: 'Purple', bg: '#7B2D8B', text: '#fff' },
@@ -233,23 +232,6 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  // Pick up shared image from Web Share Target
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('shared') !== '1') return;
-
-    // Clean up the URL so refreshing doesn't re-trigger
-    window.history.replaceState({}, '', window.location.pathname);
-
-    caches.open('share-target-v1').then(async (cache) => {
-      const response = await cache.match('/shared-image');
-      if (!response) return;
-      const blob = await response.blob();
-      await cache.delete('/shared-image');
-      const file = new File([blob], 'shared-screenshot.png', { type: blob.type });
-      handleScan(file);
-    }).catch(() => {});
-  }, []);
   const [scanError, setScanError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -326,7 +308,7 @@ function App() {
   };
 
   // OCR
-  const handleScan = async (file: File) => {
+  async function handleScan(file: File) {
     setScanning(true);
     setScanError(null);
     try {
@@ -350,6 +332,24 @@ function App() {
       setScanning(false);
     }
   };
+
+  // Pick up shared image from Web Share Target
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('shared') !== '1') return;
+
+    // Clean up the URL so refreshing doesn't re-trigger
+    window.history.replaceState({}, '', window.location.pathname);
+
+    caches.open('share-target-v1').then(async (cache) => {
+      const response = await cache.match('/shared-image');
+      if (!response) return;
+      const blob = await response.blob();
+      await cache.delete('/shared-image');
+      const file = new File([blob], 'shared-screenshot.png', { type: blob.type });
+      handleScan(file);
+    }).catch(() => {});
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
