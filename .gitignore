@@ -23,3 +23,4 @@ public/version.json
 *.njsproj
 *.sln
 *.sw?
+*.traineddata

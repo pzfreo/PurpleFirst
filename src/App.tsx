@@ -331,7 +331,7 @@ function App() {
     } finally {
       setScanning(false);
     }
-  };
+  }
 
   // Pick up shared image from Web Share Target
   useEffect(() => {
